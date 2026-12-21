@@ -1,0 +1,1 @@
+"""model_lifecycle component."""
