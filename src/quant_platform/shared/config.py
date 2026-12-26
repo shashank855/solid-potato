@@ -1,8 +1,9 @@
 """Runtime configuration loaded from environment variables."""
 
 from functools import lru_cache
+from pathlib import Path
 
-from pydantic import Field
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -20,6 +21,12 @@ class Settings(BaseSettings):
     )
     api_host: str = "127.0.0.1"
     api_port: int = Field(default=8000, ge=1, le=65535)
+    data_dir: Path = Path("data")
+    holidays_file: Path | None = None
+    # Read-only market-data credentials. The Kite access token expires daily.
+    kite_api_key: SecretStr | None = Field(default=None, repr=False)
+    kite_api_secret: SecretStr | None = Field(default=None, repr=False)
+    kite_access_token: SecretStr | None = Field(default=None, repr=False)
 
 
 @lru_cache(maxsize=1)

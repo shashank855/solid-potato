@@ -36,6 +36,20 @@ To run the API and PostgreSQL in containers:
 docker compose up --build
 ```
 
+## Market data ingestion (Kite Connect, read-only)
+
+Lives in `src/quant_platform/components/market_data/`. Set `KITE_API_KEY` and `KITE_API_SECRET` in `.env`, then:
+
+```bash
+pip install -e '.[kite]'
+python -m quant_platform.components.market_data.cli login-url     # open it, log in
+python -m quant_platform.components.market_data.cli login --request-token <from redirect URL>
+python -m quant_platform.components.market_data.cli ingest-kite --universe universe.txt \
+  --start 2024-01-01 --end 2026-12-24
+```
+
+The access token expires daily, so `login` is needed each trading day. `universe.txt` has one NSE trading symbol per line (`NIFTY 50` is accepted for the index). Raw responses, manifests and Parquet bars are written under `DATA_DIR` (default `data/`, git-ignored). Only market-data calls are exposed; there is no order path. Each manifest records the Kite storage-rights statement from `kite.OWNER_RIGHTS`.
+
 ## Verification
 
 ```bash
